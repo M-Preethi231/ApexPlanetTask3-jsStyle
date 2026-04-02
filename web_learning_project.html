@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Advanced Web Dev — 9-Day Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  /* ─── CSS VARIABLES ─────────────────────────────────── */
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #17171f;
+    --border: #2a2a3a;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --accent3: #5cfce8;
+    --text: #e8e8f0;
+    --muted: #6a6a80;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 16px;
+    --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ─── RESET & BASE ───────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.35;
+  }
+
+  /* ─── HEADER ─────────────────────────────────────────── */
+  header {
+    padding: 60px 24px 40px;
+    text-align: center;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: min(600px, 90%); height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent3); border: 1px solid var(--accent3);
+    padding: 4px 14px; border-radius: 99px; margin-bottom: 20px;
+    animation: pulse-border 2s ease infinite;
+  }
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(92,252,232,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(92,252,232,0); }
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 16px;
+  }
+  .subtitle { color: var(--muted); font-size: 14px; max-width: 500px; margin: 0 auto; }
+
+  /* ─── NAV TABS ───────────────────────────────────────── */
+  nav {
+    display: flex; justify-content: center; gap: 8px;
+    flex-wrap: wrap; padding: 32px 24px 0;
+  }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); font-family: var(--font-mono); font-size: 12px;
+    padding: 10px 20px; border-radius: 99px; cursor: pointer;
+    transition: var(--transition); letter-spacing: 1px; text-transform: uppercase;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; box-shadow: 0 0 20px rgba(124,92,252,0.4);
+  }
+
+  /* ─── SECTIONS ───────────────────────────────────────── */
+  .section { display: none; padding: 40px 24px 80px; max-width: 1000px; margin: 0 auto; }
+  .section.active { display: block; animation: fade-in 0.4s ease; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .section-header { margin-bottom: 36px; }
+  .section-header h2 {
+    font-family: var(--font-head); font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  }
+  .tag {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 4px; font-family: var(--font-mono); font-weight: 400;
+  }
+  .tag-task1 { background: rgba(124,92,252,0.2); color: var(--accent); border: 1px solid rgba(124,92,252,0.4); }
+  .tag-task2 { background: rgba(252,92,125,0.2); color: var(--accent2); border: 1px solid rgba(252,92,125,0.4); }
+  .tag-task3 { background: rgba(92,252,232,0.2); color: var(--accent3); border: 1px solid rgba(92,252,232,0.4); }
+  .section-header p { color: var(--muted); font-size: 13px; max-width: 600px; }
+
+  /* ─── CARD ───────────────────────────────────────────── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; margin-bottom: 20px;
+    transition: var(--transition);
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  /* ─────────────────────────────────────────────────────── */
+  /*  TASK 1 — RESPONSIVE DEMO                              */
+  /* ─────────────────────────────────────────────────────── */
+  .viewport-indicator {
+    text-align: center; font-size: 13px; margin-bottom: 24px;
+    padding: 12px; background: var(--surface); border-radius: 10px;
+    border: 1px dashed var(--border);
+  }
+  .viewport-indicator span { color: var(--accent); font-weight: 600; }
+
+  .responsive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .grid-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; text-align: center;
+    transition: var(--transition); cursor: default;
+  }
+  .grid-box:hover { background: rgba(124,92,252,0.1); border-color: var(--accent); }
+  .grid-box .icon { font-size: 28px; margin-bottom: 10px; }
+  .grid-box h4 { font-family: var(--font-head); font-size: 14px; margin-bottom: 6px; }
+  .grid-box p { font-size: 11px; color: var(--muted); }
+
+  /* Breakpoint showcase */
+  .breakpoint-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .breakpoint-table th, .breakpoint-table td {
+    padding: 10px 14px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .breakpoint-table th { color: var(--muted); font-weight: 400; letter-spacing: 1px; text-transform: uppercase; font-size: 10px; }
+  .breakpoint-table td:first-child { color: var(--accent); font-weight: 600; }
+  .breakpoint-table tr:last-child td { border-bottom: none; }
+
+  /* Live preview resize */
+  .resize-demo {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    resize: horizontal; min-width: 280px; max-width: 100%;
+    background: var(--surface); margin-top: 20px;
+  }
+  .resize-demo-inner {
+    padding: 16px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .resize-demo-bar {
+    background: var(--accent); height: 6px; border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+  .resize-label { font-size: 11px; color: var(--muted); width: 100%; text-align: center; padding: 8px 0; border-top: 1px solid var(--border); }
+
+  /* ─────────────────────────────────────────────────────── */
+  /*  TASK 2 — INTERACTIVE QUIZ                             */
+  /* ─────────────────────────────────────────────────────── */
+  .quiz-progress-wrap { margin-bottom: 24px; }
+  .quiz-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar-track {
+    height: 4px; background: var(--border); border-radius: 99px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px; transition: width 0.5s ease;
+  }
+
+  .quiz-question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+  }
+  .question-number { font-size: 10px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+  .question-text { font-family: var(--font-head); font-size: clamp(1rem, 2.5vw, 1.25rem); font-weight: 600; margin-bottom: 24px; }
+
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-option {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 13px;
+    display: flex; align-items: center; gap: 12px;
+    transition: var(--transition); text-align: left;
+    color: var(--text); width: 100%;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: rgba(124,92,252,0.08); }
+  .quiz-option .opt-letter {
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex-shrink: 0; transition: var(--transition);
+  }
+  .quiz-option.correct { border-color: var(--accent3); background: rgba(92,252,232,0.08); }
+  .quiz-option.correct .opt-letter { background: var(--accent3); color: #000; border-color: var(--accent3); }
+  .quiz-option.wrong { border-color: var(--accent2); background: rgba(252,92,125,0.08); }
+  .quiz-option.wrong .opt-letter { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .quiz-option:disabled { cursor: not-allowed; opacity: 0.7; }
+
+  .quiz-feedback {
+    margin-top: 16px; padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; display: none;
+  }
+  .quiz-feedback.show { display: block; animation: fade-in 0.3s ease; }
+  .quiz-feedback.correct-fb { background: rgba(92,252,232,0.12); border: 1px solid rgba(92,252,232,0.3); color: var(--accent3); }
+  .quiz-feedback.wrong-fb { background: rgba(252,92,125,0.12); border: 1px solid rgba(252,92,125,0.3); color: var(--accent2); }
+
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+  .quiz-score-display { font-size: 12px; color: var(--muted); }
+  .quiz-score-display span { color: var(--accent3); font-weight: 600; }
+
+  .btn {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 1px;
+    padding: 10px 22px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent);
+    transition: var(--transition); text-transform: uppercase;
+  }
+  .btn:hover { background: var(--accent); color: #fff; box-shadow: 0 0 16px rgba(124,92,252,0.4); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { box-shadow: 0 0 24px rgba(124,92,252,0.6); background: #8d6fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .quiz-result {
+    text-align: center; padding: 40px 20px; display: none;
+    animation: fade-in 0.5s ease;
+  }
+  .quiz-result.show { display: block; }
+  .result-score {
+    font-family: var(--font-head); font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin: 16px 0;
+  }
+  .result-label { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .result-stars { font-size: 32px; margin-bottom: 12px; }
+
+  /* ─────────────────────────────────────────────────────── */
+  /*  TASK 2 — IMAGE CAROUSEL                               */
+  /* ─────────────────────────────────────────────────────── */
+  .carousel-wrap { position: relative; }
+  .carousel-viewport {
+    overflow: hidden; border-radius: var(--radius);
+    position: relative; aspect-ratio: 16/7;
+    background: var(--surface);
+  }
+  .carousel-track {
+    display: flex; transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    height: 100%;
+  }
+  .carousel-slide {
+    min-width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    font-size: 14px; flex-direction: column; gap: 12px;
+  }
+  .slide-bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    transition: transform 6s ease; transform: scale(1.05);
+  }
+  .carousel-slide:hover .slide-bg { transform: scale(1.0); }
+  .slide-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%); }
+  .slide-content { position: relative; z-index: 1; padding: 24px; width: 100%; margin-top: auto; }
+  .slide-content h3 { font-family: var(--font-head); font-size: clamp(1rem, 3vw, 1.5rem); font-weight: 700; margin-bottom: 6px; }
+  .slide-content p { font-size: 12px; color: rgba(255,255,255,0.7); }
+
+  .carousel-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(10,10,15,0.8); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 18px; cursor: pointer; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .carousel-btn:hover { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 16px rgba(124,92,252,0.5); }
+  .carousel-btn.prev { left: 12px; }
+  .carousel-btn.next { right: 12px; }
+
+  .carousel-dots {
+    display: flex; justify-content: center; gap: 8px; margin-top: 16px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 99px;
+    background: var(--border); cursor: pointer; transition: var(--transition);
+  }
+  .dot.active { background: var(--accent); width: 24px; box-shadow: 0 0 8px rgba(124,92,252,0.5); }
+
+  .carousel-counter {
+    position: absolute; top: 14px; right: 14px; z-index: 10;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+    padding: 4px 12px; border-radius: 99px; font-size: 11px; color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .carousel-thumbnails {
+    display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .thumb {
+    min-width: 64px; height: 40px; border-radius: 6px; overflow: hidden;
+    cursor: pointer; border: 2px solid transparent; transition: var(--transition); flex-shrink: 0;
+  }
+  .thumb.active { border-color: var(--accent); box-shadow: 0 0 10px rgba(124,92,252,0.4); }
+  .thumb-inner { width: 100%; height: 100%; background-size: cover; background-position: center; }
+
+  /* ─────────────────────────────────────────────────────── */
+  /*  TASK 3 — API EXPLORER                                 */
+  /* ─────────────────────────────────────────────────────── */
+  .api-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .api-tab {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    transition: var(--transition); text-transform: uppercase;
+  }
+  .api-tab:hover { border-color: var(--accent3); color: var(--text); }
+  .api-tab.active { background: rgba(92,252,232,0.15); border-color: var(--accent3); color: var(--accent3); }
+
+  .api-panel { display: none; }
+  .api-panel.active { display: block; animation: fade-in 0.3s ease; }
+
+  /* Weather */
+  .weather-search { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .weather-input {
+    flex: 1; min-width: 180px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 16px; color: var(--text);
+    font-family: var(--font-mono); font-size: 13px;
+    outline: none; transition: var(--transition);
+  }
+  .weather-input:focus { border-color: var(--accent3); box-shadow: 0 0 0 3px rgba(92,252,232,0.1); }
+  .btn-teal { border-color: var(--accent3); color: var(--accent3); }
+  .btn-teal:hover { background: var(--accent3); color: #000; box-shadow: 0 0 16px rgba(92,252,232,0.4); }
+
+  .weather-card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 28px; display: none;
+    animation: fade-in 0.4s ease;
+  }
+  .weather-card.show { display: block; }
+  .weather-main { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; flex-wrap: wrap; }
+  .weather-temp { font-family: var(--font-head); font-size: clamp(3rem, 8vw, 5rem); font-weight: 800; line-height: 1; }
+  .weather-emoji { font-size: 48px; }
+  .weather-city { font-family: var(--font-head); font-size: 1.4rem; font-weight: 700; }
+  .weather-desc { color: var(--muted); font-size: 13px; text-transform: capitalize; }
+  .weather-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  .stat-pill {
+    background: var(--card); border-radius: 10px; padding: 14px;
+    border: 1px solid var(--border); text-align: center;
+  }
+  .stat-pill .stat-val { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; color: var(--accent3); }
+  .stat-pill .stat-key { font-size: 10px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Joke */
+  .joke-category-select {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 16px; color: var(--text);
+    font-family: var(--font-mono); font-size: 13px;
+    outline: none; cursor: pointer; transition: var(--transition);
+    margin-bottom: 16px; width: 100%; max-width: 300px;
+  }
+  .joke-category-select:focus { border-color: var(--accent2); }
+
+  .joke-display {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 32px; text-align: center;
+    min-height: 140px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    position: relative; overflow: hidden;
+  }
+  .joke-display::before {
+    content: '"'; position: absolute; top: 10px; left: 20px;
+    font-size: 80px; color: rgba(252,92,125,0.1);
+    font-family: var(--font-head); line-height: 1;
+  }
+  .joke-setup { font-size: 14px; color: var(--text); font-style: italic; position: relative; }
+  .joke-delivery {
+    font-family: var(--font-head); font-size: 1rem; font-weight: 700;
+    color: var(--accent2); position: relative; display: none;
+  }
+  .joke-delivery.show { display: block; animation: fade-in 0.4s ease; }
+  .joke-single { font-size: 14px; color: var(--text); position: relative; line-height: 1.8; }
+  .punch-btn { margin-top: 8px; font-size: 11px; border-color: var(--accent2); color: var(--accent2); }
+  .punch-btn:hover { background: var(--accent2); color: #fff; }
+
+  /* API Raw viewer */
+  .api-raw {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; font-size: 11px; color: var(--muted);
+    max-height: 200px; overflow-y: auto; margin-top: 16px;
+    white-space: pre-wrap; word-break: break-all; display: none;
+  }
+  .api-raw.show { display: block; animation: fade-in 0.3s ease; }
+  .toggle-raw { font-size: 10px; color: var(--muted); cursor: pointer; text-decoration: underline; margin-top: 8px; display: inline-block; }
+  .toggle-raw:hover { color: var(--accent3); }
+
+  /* Loading spinner */
+  .loader {
+    display: none; width: 24px; height: 24px; margin: 20px auto;
+    border: 2px solid var(--border); border-top-color: var(--accent3);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  .loader.show { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    background: rgba(252,92,125,0.1); border: 1px solid rgba(252,92,125,0.3);
+    color: var(--accent2); padding: 12px 16px; border-radius: 8px;
+    font-size: 12px; display: none; margin-top: 12px;
+  }
+  .error-msg.show { display: block; animation: fade-in 0.3s ease; }
+
+  /* ─── TIMELINE SIDEBAR ───────────────────────────────── */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px;
+    width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3));
+  }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-dot {
+    position: absolute; left: -25px; top: 4px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--accent);
+    transition: var(--transition);
+  }
+  .tl-item:nth-child(3n+2) .tl-dot { border-color: var(--accent2); }
+  .tl-item:nth-child(3n) .tl-dot { border-color: var(--accent3); }
+  .tl-item:hover .tl-dot { transform: scale(1.4); }
+  .tl-day { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .tl-title { font-family: var(--font-head); font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .tl-desc { font-size: 11px; color: var(--muted); }
+
+  /* ─── FOOTER ─────────────────────────────────────────── */
+  footer {
+    text-align: center; padding: 40px 24px;
+    border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; letter-spacing: 1px;
+  }
+
+  /* ─── MEDIA QUERIES ──────────────────────────────────── */
+  @media (max-width: 768px) {
+    .quiz-nav { flex-direction: column; gap: 12px; text-align: center; }
+    .weather-main { flex-direction: column; text-align: center; gap: 12px; }
+  }
+  @media (max-width: 480px) {
+    .carousel-btn { width: 36px; height: 36px; font-size: 14px; }
+    .api-tabs { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">9-Day Web Dev Journey</div>
+  <h1>Advanced CSS &amp; JavaScript</h1>
+  <p class="subtitle">Responsive design · Interactive UIs · Real-time API data — all in one page.</p>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="showTab('task1')">Task 1 — Responsive</button>
+  <button class="tab-btn" onclick="showTab('task2')">Task 2 — Quiz &amp; Carousel</button>
+  <button class="tab-btn" onclick="showTab('task3')">Task 3 — APIs</button>
+  <button class="tab-btn" onclick="showTab('timeline')">Timeline</button>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════
+     TASK 1 — RESPONSIVE DESIGN
+═════════════════════════════════════════════════════════ -->
+<section id="task1" class="section active">
+  <div class="section-header">
+    <h2><span class="tag tag-task1">Task 1</span> Responsive Design with Media Queries</h2>
+    <p>Resize your browser window to see the layout adapt. This grid and type system respond to mobile, tablet, and desktop breakpoints.</p>
+  </div>
+
+  <div class="card viewport-indicator">
+    Current viewport: <span id="vp-label">—</span> &nbsp;|&nbsp; Width: <span id="vp-width">—</span>px
+  </div>
+
+  <div class="responsive-grid">
+    <div class="grid-box"><div class="icon">📱</div><h4>Mobile First</h4><p>Single column, touch-friendly tap targets, fluid type</p></div>
+    <div class="grid-box"><div class="icon">📟</div><h4>Tablet</h4><p>2-column grid kicks in at 600 px — balanced density</p></div>
+    <div class="grid-box"><div class="icon">🖥️</div><h4>Desktop</h4><p>Full 3-column layout with generous spacing above 1024 px</p></div>
+    <div class="grid-box"><div class="icon">🎨</div><h4>CSS Variables</h4><p>One :root block controls every color, radius, and transition</p></div>
+    <div class="grid-box"><div class="icon">🔤</div><h4>Fluid Type</h4><p>clamp() scales headings smoothly between viewport extremes</p></div>
+    <div class="grid-box"><div class="icon">♿</div><h4>Accessible</h4><p>Semantic HTML, keyboard-navigable, WCAG-friendly contrast</p></div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-family:var(--font-head);margin-bottom:16px;">Breakpoint Reference</h3>
+    <table class="breakpoint-table">
+      <tr><th>Breakpoint</th><th>Range</th><th>Columns</th><th>Font Scale</th></tr>
+      <tr><td>Mobile</td><td>0 – 599 px</td><td>1</td><td>base × 0.875</td></tr>
+      <tr><td>Tablet</td><td>600 – 1023 px</td><td>2</td><td>base × 1</td></tr>
+      <tr><td>Desktop</td><td>1024 px +</td><td>3</td><td>base × 1.125</td></tr>
+      <tr><td>Wide</td><td>1440 px +</td><td>4</td><td>base × 1.25</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="font-family:var(--font-head);margin-bottom:8px;">Live Resize Demo</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Drag the bottom-right corner of the box below:</p>
+    <div class="resize-demo">
+      <div class="resize-demo-inner">
+        <div class="resize-demo-bar" id="resize-bar" style="width:60%;"></div>
+      </div>
+      <div class="resize-label" id="resize-label">Resize me →</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-family:var(--font-head);margin-bottom:12px;">Key CSS Used</h3>
+    <pre style="font-size:11px;color:var(--muted);line-height:1.8;overflow-x:auto;">/* Fluid type */
+font-size: clamp(1rem, 2.5vw, 1.5rem);
+
+/* Responsive grid */
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+/* Tablet */
+@media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+/* Desktop */
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }</pre>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     TASK 2 — QUIZ + CAROUSEL
+═════════════════════════════════════════════════════════ -->
+<section id="task2" class="section">
+  <div class="section-header">
+    <h2><span class="tag tag-task2">Task 2</span> Interactive Quiz &amp; Image Carousel</h2>
+    <p>Test your CSS &amp; JavaScript knowledge, then explore the auto-advancing image carousel.</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card">
+    <h3 style="font-family:var(--font-head);margin-bottom:20px;">🧠 Web Dev Quiz</h3>
+
+    <div id="quiz-main">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-meta">
+          <span id="q-counter">Question 1 of 7</span>
+          <span id="q-score-top">Score: 0</span>
+        </div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill" style="width:14%"></div></div>
+      </div>
+
+      <div class="quiz-question-card">
+        <div class="question-number" id="q-num">Q01</div>
+        <div class="question-text" id="q-text"></div>
+        <div class="quiz-options" id="q-options"></div>
+        <div class="quiz-feedback" id="q-feedback"></div>
+      </div>
+
+      <div class="quiz-nav">
+        <div class="quiz-score-display">Score: <span id="score-display">0</span> / <span id="total-display">7</span></div>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="quiz-result" id="quiz-result">
+      <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+      <div class="result-score" id="result-score">0/7</div>
+      <div class="result-label" id="result-label">Loading...</div>
+      <button class="btn btn-primary" onclick="restartQuiz()">↺ Try Again</button>
+    </div>
+  </div>
+
+  <!-- CAROUSEL -->
+  <div class="card" style="margin-top:28px;">
+    <h3 style="font-family:var(--font-head);margin-bottom:20px;">🖼️ Image Carousel</h3>
+    <div class="carousel-wrap">
+      <div class="carousel-viewport" id="carousel-vp">
+        <div class="carousel-track" id="carousel-track"></div>
+        <div class="carousel-counter" id="carousel-counter">1 / 6</div>
+        <button class="carousel-btn prev" onclick="carouselMove(-1)">‹</button>
+        <button class="carousel-btn next" onclick="carouselMove(1)">›</button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots"></div>
+      <div class="carousel-thumbnails" id="carousel-thumbs"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+      <button class="btn" onclick="toggleAutoplay()">⏸ Pause Autoplay</button>
+      <button class="btn" style="border-color:var(--accent2);color:var(--accent2)" onclick="setAutoplaySpeed(2000)">⚡ Fast</button>
+      <button class="btn" style="border-color:var(--muted);color:var(--muted)" onclick="setAutoplaySpeed(5000)">🐢 Slow</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     TASK 3 — APIS
+═════════════════════════════════════════════════════════ -->
+<section id="task3" class="section">
+  <div class="section-header">
+    <h2><span class="tag tag-task3">Task 3</span> Real-Time API Explorer</h2>
+    <p>Fetch live data from public APIs — weather conditions and jokes — displayed dynamically.</p>
+  </div>
+
+  <div class="api-tabs">
+    <button class="api-tab active" onclick="switchApi('weather')">🌤 Weather API</button>
+    <button class="api-tab" onclick="switchApi('joke')">😄 Joke API</button>
+  </div>
+
+  <!-- WEATHER PANEL -->
+  <div class="api-panel active" id="api-weather">
+    <div class="card">
+      <h3 style="font-family:var(--font-head);margin-bottom:16px;">Live Weather via Open-Meteo</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Uses the free <strong style="color:var(--accent3)">open-meteo.com</strong> + <strong style="color:var(--accent3)">geocoding-api.open-meteo.com</strong> APIs — no key required.</p>
+      <div class="weather-search">
+        <input class="weather-input" id="city-input" type="text" placeholder="Enter city name…" onkeydown="if(event.key==='Enter')fetchWeather()"/>
+        <button class="btn btn-teal" onclick="fetchWeather()">Get Weather</button>
+        <button class="btn btn-teal" onclick="fetchUserLocationWeather()" title="Use my location">📍 My Location</button>
+      </div>
+      <div class="loader" id="weather-loader"></div>
+      <div class="error-msg" id="weather-error"></div>
+      <div class="weather-card" id="weather-card">
+        <div class="weather-main">
+          <div class="weather-emoji" id="w-emoji">☀️</div>
+          <div>
+            <div class="weather-temp" id="w-temp">—°C</div>
+            <div class="weather-city" id="w-city">—</div>
+            <div class="weather-desc" id="w-desc">—</div>
+          </div>
+        </div>
+        <div class="weather-stats">
+          <div class="stat-pill"><div class="stat-val" id="w-feel">—</div><div class="stat-key">Feels Like</div></div>
+          <div class="stat-pill"><div class="stat-val" id="w-humid">—</div><div class="stat-key">Humidity</div></div>
+          <div class="stat-pill"><div class="stat-val" id="w-wind">—</div><div class="stat-key">Wind</div></div>
+          <div class="stat-pill"><div class="stat-val" id="w-rain">—</div><div class="stat-key">Rain 1h</div></div>
+        </div>
+      </div>
+      <span class="toggle-raw" onclick="toggleRaw('weather-raw')">Toggle raw API response</span>
+      <pre class="api-raw" id="weather-raw"></pre>
+    </div>
+  </div>
+
+  <!-- JOKE PANEL -->
+  <div class="api-panel" id="api-joke">
+    <div class="card">
+      <h3 style="font-family:var(--font-head);margin-bottom:16px;">Random Jokes via JokeAPI</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Fetches from <strong style="color:var(--accent2)">v2.jokeapi.dev</strong> — free, no key.</p>
+      <select class="joke-category-select" id="joke-cat">
+        <option value="Programming">💻 Programming</option>
+        <option value="Misc">🎲 Miscellaneous</option>
+        <option value="Pun">🤣 Puns</option>
+        <option value="Spooky">👻 Spooky</option>
+        <option value="Christmas">🎄 Christmas</option>
+      </select>
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="btn" style="border-color:var(--accent2);color:var(--accent2)" onclick="fetchJoke()">Fetch Joke</button>
+        <button class="btn" onclick="fetchJoke('twopart')">Two-parter</button>
+        <button class="btn" onclick="fetchJoke('single')">One-liner</button>
+      </div>
+      <div class="loader" id="joke-loader"></div>
+      <div class="error-msg" id="joke-error"></div>
+      <div class="joke-display" id="joke-display">
+        <div class="joke-setup" id="joke-setup">Click "Fetch Joke" to load a joke!</div>
+        <div class="joke-delivery" id="joke-delivery"></div>
+        <div class="joke-single" id="joke-single" style="display:none;"></div>
+        <button class="btn punch-btn" id="punch-btn" style="display:none;" onclick="revealPunchline()">Reveal punchline 👀</button>
+      </div>
+      <span class="toggle-raw" onclick="toggleRaw('joke-raw')">Toggle raw API response</span>
+      <pre class="api-raw" id="joke-raw"></pre>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════
+     TIMELINE
+═════════════════════════════════════════════════════════ -->
+<section id="timeline" class="section">
+  <div class="section-header">
+    <h2>📅 9-Day Learning Timeline</h2>
+    <p>A structured plan covering responsive CSS, JavaScript projects, and API integration.</p>
+  </div>
+  <div class="card">
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 1</div><div class="tl-title">CSS Fundamentals Review</div><div class="tl-desc">Box model, flexbox, grid basics. Set up project scaffolding.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 2</div><div class="tl-title">Media Queries &amp; Breakpoints</div><div class="tl-desc">Mobile-first approach, min-width breakpoints, fluid typography with clamp().</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 3</div><div class="tl-title">Responsive Grid Layouts</div><div class="tl-desc">auto-fit / auto-fill, named grid areas, responsive card components.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 4</div><div class="tl-title">JavaScript DOM &amp; Events</div><div class="tl-desc">Event listeners, DOM manipulation, state management with plain JS.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 5</div><div class="tl-title">Build the Quiz</div><div class="tl-desc">Question bank, scoring logic, progress tracking, result screen.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 6</div><div class="tl-title">Build the Carousel</div><div class="tl-desc">CSS transforms for sliding, autoplay timer, thumbnail navigation.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 7</div><div class="tl-title">Async JS &amp; fetch()</div><div class="tl-desc">Promises, async/await, error handling, loading states.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 8</div><div class="tl-title">Integrate Public APIs</div><div class="tl-desc">Weather API (Open-Meteo), Joke API — display dynamic data.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-day">Day 9</div><div class="tl-title">Polish, Test &amp; Deploy</div><div class="tl-desc">Cross-device testing, accessibility audit, deploy to GitHub Pages / Netlify.</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Advanced CSS &amp; JavaScript — 9-Day Project &nbsp;·&nbsp; Tasks 1, 2 &amp; 3 Complete
+</footer>
+
+
+<!-- ════════════════════════════════════════════════════════
+     JAVASCRIPT
+═════════════════════════════════════════════════════════ -->
+<script>
+/* ─── TABS ─────────────────────────────────────────────── */
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+/* ─── VIEWPORT LABEL ───────────────────────────────────── */
+function updateVP() {
+  const w = window.innerWidth;
+  document.getElementById('vp-width').textContent = w;
+  let label = w < 600 ? '📱 Mobile' : w < 1024 ? '📟 Tablet' : '🖥️ Desktop';
+  document.getElementById('vp-label').textContent = label;
+  // resize bar demo
+  const bar = document.getElementById('resize-bar');
+  const demo = document.querySelector('.resize-demo');
+  if (bar && demo) {
+    const pct = Math.round((demo.offsetWidth / window.innerWidth) * 100);
+    bar.style.width = Math.min(pct, 95) + '%';
+    document.getElementById('resize-label').textContent = `Box width: ${demo.offsetWidth}px (${pct}% of viewport)`;
+  }
+}
+window.addEventListener('resize', updateVP);
+updateVP();
+const resizeObserver = new ResizeObserver(updateVP);
+const demoBox = document.querySelector('.resize-demo');
+if (demoBox) resizeObserver.observe(demoBox);
+
+
+/* ─── QUIZ ──────────────────────────────────────────────── */
+const questions = [
+  { q: "Which CSS property creates a flexible container?", opts: ["display: flex", "display: block", "position: flex", "float: left"], ans: 0, explain: "display: flex turns the element into a flex container." },
+  { q: "What does clamp(1rem, 2.5vw, 2rem) do?", opts: ["Sets a fixed font size", "Sets a minimum, preferred, and maximum value", "Clamps to exactly 2.5vw always", "Only works on padding"], ans: 1, explain: "clamp() takes min, preferred, and max — perfect for fluid typography." },
+  { q: "Which keyword makes a CSS Grid column fill remaining space?", opts: ["auto", "1fr", "fit-content", "stretch"], ans: 1, explain: "The fr unit represents a fraction of the available space in the grid container." },
+  { q: "What does async/await do in JavaScript?", opts: ["Makes code run faster", "Allows synchronous-style syntax for Promises", "Blocks the main thread", "Only works in Node.js"], ans: 1, explain: "async/await is syntactic sugar over Promises, making async code easier to read." },
+  { q: "Which HTTP method is used by fetch() by default?", opts: ["POST", "PUT", "GET", "DELETE"], ans: 2, explain: "fetch() defaults to a GET request unless you specify a method in the options object." },
+  { q: "What does 'mobile-first' mean in responsive design?", opts: ["Build the desktop layout first", "Start with styles for smallest screens and add breakpoints upward", "Only design for mobile devices", "Use em units exclusively"], ans: 1, explain: "Mobile-first means your base CSS targets small screens; you add complexity via min-width queries." },
+  { q: "Which CSS function lets you use a custom property (variable)?", opts: ["use()", "var()", "env()", "calc()"], ans: 1, explain: "var(--property-name) reads a CSS custom property defined with --property-name." },
+];
+let qIndex = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  const q = questions[qIndex];
+  document.getElementById('q-num').textContent = `Q${String(qIndex+1).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-counter').textContent = `Question ${qIndex+1} of ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${((qIndex+1)/questions.length)*100}%`;
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'quiz-feedback'; fb.textContent = '';
+  answered = false;
+  document.getElementById('next-btn').disabled = true;
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = `<span class="opt-letter">${'ABCD'[i]}</span><span>${o}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function selectAnswer(i, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+  const fb = document.getElementById('q-feedback');
+  if (i === q.ans) {
+    score++;
+    btn.classList.add('correct');
+    fb.className = 'quiz-feedback correct-fb show';
+    fb.textContent = '✓ Correct! ' + q.explain;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-option')[q.ans].classList.add('correct');
+    fb.className = 'quiz-feedback wrong-fb show';
+    fb.textContent = '✗ Not quite. ' + q.explain;
+  }
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('q-score-top').textContent = `Score: ${score}`;
+  document.getElementById('next-btn').disabled = false;
+  if (qIndex === questions.length - 1) document.getElementById('next-btn').textContent = 'See Results →';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) { showResult(); return; }
+  renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const r = document.getElementById('quiz-result');
+  r.classList.add('show');
+  document.getElementById('result-score').textContent = `${score}/${questions.length}`;
+  const pct = score / questions.length;
+  const stars = pct >= 0.85 ? '⭐⭐⭐' : pct >= 0.57 ? '⭐⭐' : '⭐';
+  const label = pct >= 0.85 ? 'Excellent! You nailed it! 🎉' : pct >= 0.57 ? 'Good effort! Keep practising 💪' : 'Keep studying — you\'ll get there! 📚';
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-label').textContent = label;
+}
+
+function restartQuiz() {
+  qIndex = 0; score = 0;
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('score-display').textContent = 0;
+  renderQuestion();
+}
+
+renderQuestion();
+
+
+/* ─── CAROUSEL ──────────────────────────────────────────── */
+const slides = [
+  { title: "Responsive Layouts", desc: "CSS Grid + Flexbox = pixel-perfect on every device", color: "#1a1a2e", accent: "#7c5cfc" },
+  { title: "CSS Animations", desc: "Bring interfaces to life with keyframes and transitions", color: "#16213e", accent: "#fc5c7d" },
+  { title: "JavaScript DOM", desc: "Query, create, modify, and listen — full control", color: "#0f3460", accent: "#5cfce8" },
+  { title: "Async APIs", desc: "fetch() + async/await = real-time data everywhere", color: "#1a2a1a", accent: "#7cfc5c" },
+  { title: "Media Queries", desc: "Mobile-first breakpoints for every viewport", color: "#2a1a2a", accent: "#fc7cfc" },
+  { title: "Web Performance", desc: "Lazy loading, code splitting, Core Web Vitals", color: "#2a1a00", accent: "#fcb85c" },
+];
+const icons = ['🎨','✨','⚡','🌐','📱','🚀'];
+let current = 0, autoplayTimer, autoplaySpeed = 3500, isPlaying = true;
+
+function buildCarousel() {
+  const track = document.getElementById('carousel-track');
+  const dots = document.getElementById('carousel-dots');
+  const thumbs = document.getElementById('carousel-thumbs');
+  slides.forEach((s, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'carousel-slide';
+    slide.innerHTML = `
+      <div class="slide-bg" style="background:linear-gradient(135deg, ${s.color} 0%, color-mix(in srgb,${s.accent} 20%,${s.color}) 100%);">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(80px,15vw,160px);opacity:0.12;filter:blur(1px);">${icons[i]}</div>
+      </div>
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <div style="font-size:clamp(24px,5vw,48px);margin-bottom:8px;">${icons[i]}</div>
+        <h3 style="color:${s.accent}">${s.title}</h3>
+        <p>${s.desc}</p>
+      </div>`;
+    track.appendChild(slide);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i===0?' active':'');
+    dot.onclick = () => goToSlide(i);
+    dots.appendChild(dot);
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb' + (i===0?' active':'');
+    thumb.innerHTML = `<div class="thumb-inner" style="background:linear-gradient(135deg, ${s.color}, ${s.accent});display:flex;align-items:center;justify-content:center;font-size:20px;">${icons[i]}</div>`;
+    thumb.onclick = () => goToSlide(i);
+    thumbs.appendChild(thumb);
+  });
+}
+
+function goToSlide(n) {
+  current = (n + slides.length) % slides.length;
+  document.getElementById('carousel-track').style.transform = `translateX(-${current * 100}%)`;
+  document.getElementById('carousel-counter').textContent = `${current+1} / ${slides.length}`;
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===current));
+  document.querySelectorAll('.thumb').forEach((t,i) => t.classList.toggle('active', i===current));
+}
+
+function carouselMove(dir) { goToSlide(current + dir); resetAutoplay(); }
+
+function startAutoplay() {
+  autoplayTimer = setInterval(() => goToSlide(current + 1), autoplaySpeed);
+}
+function resetAutoplay() {
+  if (!isPlaying) return;
+  clearInterval(autoplayTimer); startAutoplay();
+}
+function toggleAutoplay() {
+  isPlaying = !isPlaying;
+  const btn = event.currentTarget;
+  if (isPlaying) { startAutoplay(); btn.textContent = '⏸ Pause Autoplay'; }
+  else { clearInterval(autoplayTimer); btn.textContent = '▶ Resume Autoplay'; }
+}
+function setAutoplaySpeed(ms) {
+  autoplaySpeed = ms; resetAutoplay();
+}
+
+buildCarousel();
+startAutoplay();
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (document.getElementById('task2').classList.contains('active')) {
+    if (e.key === 'ArrowLeft') carouselMove(-1);
+    if (e.key === 'ArrowRight') carouselMove(1);
+  }
+});
+
+
+/* ─── API TABS ──────────────────────────────────────────── */
+function switchApi(name) {
+  document.querySelectorAll('.api-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.api-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('api-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+
+/* ─── WEATHER API ───────────────────────────────────────── */
+const WMO_CODES = {
+  0:'☀️ Clear sky', 1:'🌤 Mainly clear', 2:'⛅ Partly cloudy', 3:'☁️ Overcast',
+  45:'🌫 Foggy', 48:'🌫 Icy fog', 51:'🌦 Light drizzle', 53:'🌦 Drizzle',
+  55:'🌧 Dense drizzle', 61:'🌧 Slight rain', 63:'🌧 Moderate rain', 65:'🌧 Heavy rain',
+  71:'🌨 Slight snow', 73:'❄️ Moderate snow', 75:'❄️ Heavy snow',
+  80:'🌦 Rain showers', 81:'🌧 Moderate showers', 82:'⛈ Violent showers',
+  95:'⛈ Thunderstorm', 96:'⛈ Thunderstorm+hail', 99:'⛈ Heavy thunderstorm'
+};
+
+async function fetchWeather() {
+  const city = document.getElementById('city-input').value.trim();
+  if (!city) return;
+  showLoader('weather');
+  try {
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+    const geo = await geoRes.json();
+    if (!geo.results?.length) throw new Error(`City "${city}" not found.`);
+    const { latitude, longitude, name, country } = geo.results[0];
+    await fetchWeatherByCoords(latitude, longitude, `${name}, ${country}`);
+  } catch (e) {
+    showError('weather', e.message);
+  }
+}
+
+async function fetchUserLocationWeather() {
+  if (!navigator.geolocation) { showError('weather', 'Geolocation not supported'); return; }
+  showLoader('weather');
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const {latitude, longitude} = pos.coords;
+      try {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=&count=1`);
+        await fetchWeatherByCoords(latitude, longitude, `Lat ${latitude.toFixed(2)}, Lon ${longitude.toFixed(2)}`);
+      } catch(e) { showError('weather', e.message); }
+    },
+    err => showError('weather', 'Could not get location: ' + err.message)
+  );
+}
+
+async function fetchWeatherByCoords(lat, lon, label) {
+  showLoader('weather');
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&wind_speed_unit=kmh`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const c = data.current;
+    const wmo = WMO_CODES[c.weather_code] || '🌡️ Unknown';
+    const [emoji, desc] = wmo.split(' ').reduce((a,w,i) => i===0 ? [w,''] : [a[0], a[1]+' '+w], ['','']);
+
+    document.getElementById('w-emoji').textContent = emoji;
+    document.getElementById('w-temp').textContent = `${Math.round(c.temperature_2m)}°C`;
+    document.getElementById('w-city').textContent = label;
+    document.getElementById('w-desc').textContent = desc.trim();
+    document.getElementById('w-feel').textContent = `${Math.round(c.apparent_temperature)}°C`;
+    document.getElementById('w-humid').textContent = `${c.relative_humidity_2m}%`;
+    document.getElementById('w-wind').textContent = `${c.wind_speed_10m} km/h`;
+    document.getElementById('w-rain').textContent = `${c.precipitation} mm`;
+
+    document.getElementById('weather-card').classList.add('show');
+    document.getElementById('weather-raw').textContent = JSON.stringify(data, null, 2);
+    hideLoader('weather');
+    hideError('weather');
+  } catch (e) { showError('weather', e.message); }
+}
+
+/* ─── JOKE API ──────────────────────────────────────────── */
+let currentJoke = null;
+
+async function fetchJoke(type = '') {
+  const cat = document.getElementById('joke-cat').value;
+  showLoader('joke');
+  document.getElementById('joke-display').style.opacity = '0.5';
+  try {
+    let url = `https://v2.jokeapi.dev/joke/${cat}?safe-mode`;
+    if (type === 'twopart') url += '&type=twopart';
+    if (type === 'single') url += '&type=single';
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.error) throw new Error(data.message || 'API error');
+    currentJoke = data;
+
+    document.getElementById('joke-raw').textContent = JSON.stringify(data, null, 2);
+    const setup = document.getElementById('joke-setup');
+    const delivery = document.getElementById('joke-delivery');
+    const single = document.getElementById('joke-single');
+    const punchBtn = document.getElementById('punch-btn');
+
+    if (data.type === 'twopart') {
+      setup.style.display = '';
+      setup.textContent = data.setup;
+      delivery.classList.remove('show');
+      delivery.textContent = data.delivery;
+      single.style.display = 'none';
+      punchBtn.style.display = 'inline-block';
+    } else {
+      setup.style.display = 'none';
+      delivery.classList.remove('show');
+      single.style.display = '';
+      single.textContent = data.joke;
+      punchBtn.style.display = 'none';
+    }
+    document.getElementById('joke-display').style.opacity = '1';
+    hideLoader('joke'); hideError('joke');
+  } catch (e) {
+    showError('joke', e.message);
+  }
+}
+
+function revealPunchline() {
+  const d = document.getElementById('joke-delivery');
+  d.classList.add('show');
+  document.getElementById('punch-btn').style.display = 'none';
+}
+
+/* ─── UTILS ─────────────────────────────────────────────── */
+function showLoader(id) {
+  document.getElementById(id + '-loader').classList.add('show');
+}
+function hideLoader(id) {
+  document.getElementById(id + '-loader').classList.remove('show');
+}
+function showError(id, msg) {
+  hideLoader(id);
+  const el = document.getElementById(id + '-error');
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('show');
+}
+function hideError(id) {
+  document.getElementById(id + '-error').classList.remove('show');
+}
+function toggleRaw(id) {
+  document.getElementById(id).classList.toggle('show');
+}
+
+// Auto-load a joke on page load
+fetchJoke();
+</script>
+</body>
+</html>
